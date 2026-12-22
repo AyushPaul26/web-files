@@ -3,6 +3,7 @@ import { locale, t } from '@/i18n'
 
 const WINDOWS_RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i
 const FORBIDDEN = /[<>:"/\\|?*\u0000-\u001f]/
+const MAX_NAME_LENGTH = 255
 
 /** Windows treats names that only differ in case as the same file. */
 export const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
@@ -21,7 +22,7 @@ export function nameProblem(name: string): string | null {
   if (FORBIDDEN.test(name)) return t.value.nameCharacters
   if (/[. ]$/.test(name)) return t.value.nameEnd
   if (WINDOWS_RESERVED.test(name)) return t.value.nameReserved
-  if (name.length > 255) return t.value.nameTooLong
+  if (name.length > MAX_NAME_LENGTH) return t.value.nameTooLong
   return null
 }
 
@@ -41,13 +42,27 @@ export class NameSet {
 
   has = (name: string) => this.names.has(name.toLowerCase())
 
+  private reserve(make: (number: string) => string): string {
+    let free = make('')
+    for (let number = 2; this.has(free); number++) free = make(` (${number})`)
+    this.names.add(free.toLowerCase())
+    return free
+  }
+
   /** Reserves a free name by adding a number: "photo.jpg" becomes "photo (2).jpg". */
   claim(name: string): string {
     const { base, extension } = splitName(name)
-    let free = name
-    for (let number = 2; this.has(free); number++) free = `${base} (${number})${extension}`
-    this.names.add(free.toLowerCase())
-    return free
+    return this.reserve((number) => `${base}${number}${extension}`)
+  }
+
+  /** Shortens the original name of a generated file, keeping its description, number and extension. */
+  claimBounded(base: string, suffix: string, extension: string): string {
+    const cleaned = base.replace(new RegExp(FORBIDDEN, 'g'), '_')
+    return this.reserve((number) => {
+      const room = Math.max(0, MAX_NAME_LENGTH - suffix.length - number.length - extension.length)
+      const shortened = cleaned.slice(0, room).replace(/[\uD800-\uDBFF]$/, '')
+      return `${shortened}${suffix}${number}${extension}`
+    })
   }
 }
 

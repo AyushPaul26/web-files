@@ -280,7 +280,8 @@ export const nl: Messages = {
   extractPages: 'Pagina’s opslaan als nieuwe pdf',
   extractRange: 'Pagina’s, zoals 1-3, 5',
   extractRangeWrong: (count) => `Vul pagina’s van 1 tot en met ${count} in, zoals 1-3, 5.`,
-  extractedName: (name) => `${name} - pagina’s`,
+  extractedSuffix: (pages) =>
+    typeof pages === 'number' ? ` - ${pages} ${pages === 1 ? 'pagina' : 'pagina’s'}` : ` - pagina’s ${pages}`,
   addToPage: 'Tekst of handtekening toevoegen',
   addText: 'Tekst toevoegen',
   addSignature: 'Handtekening toevoegen',

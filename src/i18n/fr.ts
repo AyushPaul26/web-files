@@ -277,7 +277,8 @@ export const fr: Messages = {
   extractPages: 'Enregistrer les pages dans un nouveau PDF',
   extractRange: 'Pages, par exemple 1-3, 5',
   extractRangeWrong: (count) => `Saisissez des pages comprises entre 1 et ${count}, par exemple 1-3, 5.`,
-  extractedName: (name) => `${name} - pages`,
+  extractedSuffix: (pages) =>
+    typeof pages === 'number' ? ` - ${pages} ${pages === 1 ? 'page' : 'pages'}` : ` - pages ${pages}`,
   addToPage: 'Ajouter du texte ou une signature',
   addText: 'Ajouter du texte',
   addSignature: 'Ajouter une signature',

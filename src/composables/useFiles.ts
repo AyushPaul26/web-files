@@ -694,16 +694,17 @@ async function combinePdfs(items: FileEntry[], name: string) {
 }
 
 /** Asks for a name, and saves a PDF made from the open file next to it. */
-async function savePdfCopy(suggestion: string, make: (name: string) => Promise<File>) {
+async function savePdfCopy(base: string, suffix: string, make: (name: string) => Promise<File>) {
   const folder = here.value
   if (!folder) return
-  const taken = new NameSet(await folder.names())
+  const names = await folder.names()
+  const taken = new NameSet(names)
   const name = await ask({
     title: t.value.extractPages,
     confirm: t.value.save,
     input: {
       label: t.value.name,
-      value: new NameSet(await folder.names()).claim(suggestion),
+      value: new NameSet(names).claimBounded(base, suffix, '.pdf'),
       check: (value) => newPdfProblem(value, taken),
     },
   })

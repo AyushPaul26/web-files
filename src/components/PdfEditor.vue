@@ -143,8 +143,9 @@ async function extract() {
   rangeProblem.value = !chosen
   if (!chosen) return
   const pages = chosen.map((position) => choices.value[position]!)
-  const suggestion = `${t.value.extractedName(splitName(props.file.name).base)} ${formatPages(chosen)}.pdf`
-  await savePdfCopy(suggestion, (name) => extractPages(props.file, name, pages, stamps.value))
+  const pageRange = formatPages(chosen)
+  const suffix = t.value.extractedSuffix(pageRange.length > 40 ? chosen.length : pageRange)
+  await savePdfCopy(splitName(props.file.name).base, suffix, (name) => extractPages(props.file, name, pages, stamps.value))
 }
 
 async function mayBreakSignature() {

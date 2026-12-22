@@ -275,7 +275,8 @@ export const en = {
   extractPages: 'Save pages as a new PDF',
   extractRange: 'Pages, such as 1-3, 5',
   extractRangeWrong: (count: number) => `Enter pages from 1 to ${count}, such as 1-3, 5.`,
-  extractedName: (name: string) => `${name} - pages`,
+  extractedSuffix: (pages: string | number) =>
+    typeof pages === 'number' ? ` - ${pages} ${pages === 1 ? 'page' : 'pages'}` : ` - pages ${pages}`,
   addToPage: 'Add text or signature',
   addText: 'Add text',
   addSignature: 'Add signature',
